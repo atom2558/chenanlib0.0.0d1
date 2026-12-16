@@ -1,83 +1,81 @@
 # Chenanlib
 
-Chenanlib filters integer iterables, finds a maximum in one pass, and
-distinguishes a missing value from an explicit `None`. It uses only the
-Python standard library at runtime.
+Python 3.10+ · 0.0.0.dev1 · Standard library only at runtime
 
-**Development version** · `0.0.0.dev1` (repository shorthand `0.0.0d1`)
+Use `chenanoriginal` for everyday operations on lists, tuples, strings,
+files and console input. Use its sibling `int_float_edition` for numeric
+iterables and parsing.
 
-## Get started
+## Quick start
 
-Use Python 3.10 or newer. From the repository root, run the examples
-directly or install an editable copy in your virtual environment.
-
-```sh
-python -m pip install -e .
-```
-
-## Work with numbers
+From the repository root, run `python -m pip install -e .`.
 
 ```pycon
->>> from chenanlib import find_odd, find_even, find_max_ife
->>> numbers = [-3, 0, 4, -3, 8]
->>> find_odd(numbers)
-[-3, -3]
->>> find_even(numbers)
-[0, 4, 8]
->>> find_max_ife(n for n in numbers if n < 0)
--3
+>>> from chenanlib.chenanoriginal import arraytools, stringtools
+>>> from chenanlib.int_float_edition import find_max, mean, parse_number
+>>> data = [parse_number(s) for s in "3 1.5 3 -2".split()]
+>>> arraytools.unique(data)
+[3, 1.5, -2]
+>>> find_max(data)
+3
+>>> mean(data)
+1.375
+>>> arraytools.chunks((1, 2, 3, 4, 5), 2)
+[(1, 2), (3, 4), (5,)]
+>>> stringtools.between("score=[95]", "[", "]")
+'95'
 
 ```
 
-Both filters build new lists and preserve order and duplicates. Empty
-inputs return empty lists. Each function consumes an iterator once, so
-create a fresh iterator for each call if you want to reuse the same data.
+## Packages
 
-`find_max_ife` starts with the first item and compares each remaining
-item against the current maximum. It uses constant extra space and raises
-`ValueError` if the input is empty.
-
-## Tell missing values apart from None
+Each function lives in its own file and is exported by its package's
+`__init__.py`. For example, both of these imports work.
 
 ```pycon
->>> from chenanlib import MISSING
->>> settings = {"theme": None}
->>> settings.get("theme", MISSING) is None
-True
->>> settings.get("language", MISSING) is MISSING
-True
+>>> from chenanlib.chenanoriginal.mathtools import digit_sum
+>>> from chenanlib.chenanoriginal.mathtools.digit_sum import digit_sum
+>>> digit_sum(-123)
+6
 
 ```
 
-Each `DynamicNone()` creates a distinct falsy marker. Use the shared
-`MISSING` marker and check identity with `is` so that valid values such
-as `0`, `False`, and `None` remain distinguishable.
-
-## Package guide
-
-| Package | Exports |
+| Package under chenanlib | Functions |
 | --- | --- |
-| [arraytools.originaledit](chenanlib/arraytools/originaledit/) | `find_odd`, `find_even` |
-| [arraytools.ifeedit](chenanlib/arraytools/ifeedit/) | `find_max_ife` |
-| [chenanoriginal](chenanlib/chenanoriginal/) | `DynamicNone`, `MISSING` |
-| [IOtools](chenanlib/IOtools/) | Reserved for input and output utilities |
-| [mathtools](chenanlib/mathtools/) | Reserved for math utilities |
-| [filetools](chenanlib/filetools/) | Reserved for file utilities |
-| [stringtools](chenanlib/stringtools/) | Reserved for string utilities |
+| [chenanoriginal.arraytools](chenanlib/chenanoriginal/arraytools/) | find_max, find_min, find_odd, find_even, unique, chunks |
+| [chenanoriginal.mathtools](chenanlib/chenanoriginal/mathtools/) | clamp, digit_sum, is_square |
+| [chenanoriginal.IOtools](chenanlib/chenanoriginal/IOtools/) | read_int, read_ints, print_lines |
+| [chenanoriginal.filetools](chenanlib/chenanoriginal/filetools/) | read_lines, write_lines, list_files |
+| [chenanoriginal.stringtools](chenanlib/chenanoriginal/stringtools/) | clean_spaces, between, is_palindrome |
+| [int_float_edition](chenanlib/int_float_edition/) | find_max, find_min, mean, parse_number |
 
-Each feature lives in its own package directory. Import names are case-sensitive.
+Array extrema accept comparable list or tuple items. Numeric extrema also
+accept one-shot iterators. Empty extrema and means raise ValueError.
+The parity filters preserve order and return lists. For missing dictionary
+keys, use `from chenanlib.chenanoriginal import MISSING` and compare by identity.
 
-```pycon
->>> from chenanlib.arraytools.ifeedit import find_max_ife
->>> find_max_ife([3, 7, 2])
-7
+## Console and files
 
+```python
+from chenanlib.chenanoriginal import IOtools, filetools
+
+values = IOtools.read_ints("Enter integers separated by spaces: ")
+filetools.write_lines("numbers.txt", map(str, values))
+IOtools.print_lines(filetools.read_lines("numbers.txt"))
 ```
 
-This first draft reconstructs the API from earlier project notes. The
-filter return values and marker behavior are provisional.
+Files use UTF-8 by default. Writing an existing file raises FileExistsError
+unless you explicitly pass `overwrite=True`.
 
-## Run the tests
+## Migration
+
+Replace `chenanlib.arraytools.originaledit` with
+`chenanlib.chenanoriginal.arraytools`. Replace the old
+`chenanlib.arraytools.ifeedit.find_max_ife` with
+`chenanlib.int_float_edition.find_max`. The top-level shortcuts
+`chenanlib.find_max_ife`, `chenanlib.find_even` and `chenanlib.find_odd` remain available.
+
+## Tests
 
 ```sh
 python -m unittest discover -s tests -v
