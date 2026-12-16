@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chenanlib"
+version = "0.0.0.dev1"
+description = "Small Python utilities for filtering numbers and tracking missing values."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["chenanlib*"]
