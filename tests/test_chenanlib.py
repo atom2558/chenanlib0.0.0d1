@@ -38,3 +38,25 @@ class MarkerTests(unittest.TestCase):
         self.assertFalse(MISSING)
         self.assertIsNot(DynamicNone(), MISSING)
         self.assertEqual(repr(MISSING), "DynamicNone()")
+
+
+class PackageTests(unittest.TestCase):
+    def test_package_directories(self):
+        from importlib import import_module
+
+        for name in (
+            "arraytools.originaledit", "arraytools.ifeedit", "chenanoriginal",
+            "IOtools", "mathtools", "filetools", "stringtools",
+        ):
+            with self.subTest(name=name):
+                package = import_module(f"chenanlib.{name}")
+                self.assertTrue(hasattr(package, "__path__"))
+
+    def test_public_imports(self):
+        from chenanlib.arraytools import ifeedit, originaledit
+        from chenanlib.chenanoriginal import DynamicNone as Marker
+
+        self.assertIs(ifeedit.find_max_ife, find_max_ife)
+        self.assertIs(originaledit.find_even, find_even)
+        self.assertIs(originaledit.find_odd, find_odd)
+        self.assertIs(Marker, DynamicNone)

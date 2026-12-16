@@ -53,13 +53,26 @@ Each `DynamicNone()` creates a distinct falsy marker. Use the shared
 `MISSING` marker and check identity with `is` so that valid values such
 as `0`, `False`, and `None` remain distinguishable.
 
-## Source guide
+## Package guide
 
-| Module | Exports |
+| Package | Exports |
 | --- | --- |
-| [arraytools.originaledit](chenanlib/arraytools/originaledit.py) | `find_odd`, `find_even` |
-| [arraytools.ifeedit](chenanlib/arraytools/ifeedit.py) | `find_max_ife` |
-| [chenanoriginal](chenanlib/chenanoriginal.py) | `DynamicNone`, `MISSING` |
+| [arraytools.originaledit](chenanlib/arraytools/originaledit/) | `find_odd`, `find_even` |
+| [arraytools.ifeedit](chenanlib/arraytools/ifeedit/) | `find_max_ife` |
+| [chenanoriginal](chenanlib/chenanoriginal/) | `DynamicNone`, `MISSING` |
+| [IOtools](chenanlib/IOtools/) | Reserved for input and output utilities |
+| [mathtools](chenanlib/mathtools/) | Reserved for math utilities |
+| [filetools](chenanlib/filetools/) | Reserved for file utilities |
+| [stringtools](chenanlib/stringtools/) | Reserved for string utilities |
+
+Each feature lives in its own package directory. Import names are case-sensitive.
+
+```pycon
+>>> from chenanlib.arraytools.ifeedit import find_max_ife
+>>> find_max_ife([3, 7, 2])
+7
+
+```
 
 This first draft reconstructs the API from earlier project notes. The
 filter return values and marker behavior are provisional.
